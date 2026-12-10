@@ -1,0 +1,70 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-agent-config
+  namespace: infrastructure
+data:
+  config.yaml: |
+    receivers:
+      filelog:
+        include:
+          - /var/log/pods/applications_platform-api-app*/*/*.log
+        start_at: end
+        include_file_path: true
+        operators:
+          - type: container
+
+    processors:
+      resource:
+        attributes:
+          - key: service.name
+            value: platform-api
+            action: upsert
+      batch:
+
+    exporters:
+      otlphttp:
+        endpoint: http://172.24.0.1:4320
+
+    service:
+      pipelines:
+        logs:
+          receivers: [filelog]
+          processors: [resource, batch]
+          exporters: [otlphttp]
+
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: otel-agent
+  namespace: infrastructure
+spec:
+  selector:
+    matchLabels:
+      app: otel-agent
+  template:
+    metadata:
+      labels:
+        app: otel-agent
+    spec:
+      containers:
+        - name: otel-agent
+          image: otel/opentelemetry-collector-contrib:0.161.0
+          args:
+            - --config=/etc/otelcol-contrib/config.yaml
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: config
+              mountPath: /etc/otelcol-contrib
+            - name: pod-logs
+              mountPath: /var/log/pods
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: otel-agent-config
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods

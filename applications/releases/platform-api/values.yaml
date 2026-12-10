@@ -1,0 +1,43 @@
+replicaCount: 1
+
+image:
+  repository: platform-api
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+containerPort: 8083
+
+service:
+  type: NodePort
+  port: 8083
+  nodePort: 30083
+
+env:
+  - name: QUARKUS_PROFILE
+    value: prod
+  - name: QUARKUS_DATASOURCE_DB_KIND
+    value: postgresql
+  - name: QUARKUS_DATASOURCE_USERNAME
+    value: postgres
+  - name: QUARKUS_DATASOURCE_PASSWORD
+    value: postgres123
+  - name: QUARKUS_DATASOURCE_JDBC_URL
+    value: jdbc:postgresql://postgresql.applications.svc.cluster.local:5432/appdb
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+livenessProbe:
+  httpGet:
+    path: /q/health/live
+    port: http
+
+readinessProbe:
+  httpGet:
+    path: /q/health/ready
+    port: http

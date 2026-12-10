@@ -1,0 +1,45 @@
+replicaCount: 1
+
+image:
+  repository: my-java-app
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 8080
+
+env:
+  - name: QUARKUS_PROFILE
+    value: prod
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+livenessProbe:
+  httpGet:
+    path: /q/health/live
+    port: http
+
+readinessProbe:
+  httpGet:
+    path: /q/health/ready
+    port: http

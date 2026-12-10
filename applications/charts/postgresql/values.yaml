@@ -1,0 +1,24 @@
+image:
+  repository: postgres
+  tag: "17"
+  pullPolicy: IfNotPresent
+
+auth:
+  username: postgres
+  password: postgres123
+  database: appdb
+
+storage:
+  size: 2Gi
+  accessMode: ReadWriteOnce
+
+service:
+  port: 5432
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
