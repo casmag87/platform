@@ -1,0 +1,31 @@
+replicaCount: 1
+
+image:
+  repository: quay.io/keycloak/keycloak
+  tag: "26.3.0"
+  pullPolicy: IfNotPresent
+
+database:
+  host: postgresql.applications.svc.cluster.local
+  port: 5432
+  name: keycloak
+  existingSecret: keycloak-db
+  usernameKey: username
+  passwordKey: password
+
+admin:
+  username: admin
+  existingSecret: keycloak-admin
+  passwordKey: password
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 768Mi
